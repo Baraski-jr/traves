@@ -1,0 +1,101 @@
+/* Tailwind without its reset, so the screens keep the exact look of the canvas design */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@layer base {
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f1b1e; color: #fff; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color-scheme: dark; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: #fff; }
+  h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -.03em; }
+  h1 { font-size: clamp(40px, 5vw, 60px); line-height: 1.05; }
+  p { margin: 0; line-height: 1.6; }
+  ol, dl, dd { margin: 0; padding: 0; list-style: none; }
+  :focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+}
+
+@layer components {
+  .muted { color: #a9b6b8; }
+  .u { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* menu and footer */
+  nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: stretch; min-height: 76px; padding-left: 40px; border-bottom: 1px solid #ffffff1f; }
+  .brand { display: flex; align-items: center; padding-right: 40px; border-right: 1px solid #ffffff1f; font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+  .links { display: flex; flex-wrap: wrap; align-items: stretch; gap: 28px; min-height: 56px; }
+  .links a, .links button { display: flex; align-items: center; color: #d5dddf; }
+  .links a[aria-current] { color: #fff; box-shadow: inset 0 -2px #fff; }
+  .links .last { padding: 0 40px; border: 0; border-left: 1px solid #ffffff1f; background: none; box-shadow: none; font: inherit; cursor: pointer; }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding: 32px 40px; border-top: 1px solid #ffffff1f; font-size: 14px; color: #a9b6b8; }
+
+  /* buttons; .sq adds the square marker to a <button> */
+  .btn, .btn2, .del { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 48px; padding: 0 28px; border-radius: 99px; border: 1px solid transparent; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; transition: background .15s; }
+  .btn { background: #fff; color: #0f1b1e; }
+  .btn:hover { background: #d7e6e8; color: #0f1b1e; }
+  a.btn::after, .btn.sq::after { content: ""; width: 8px; height: 8px; background: currentColor; }
+  .btn2 { background: transparent; color: #fff; border-color: #ffffff4d; }
+  .btn2:hover { background: #ffffff14; }
+  .del { background: transparent; color: #ffb0a6; border-color: #ffb0a666; }
+  .del:hover { background: #ffb0a61a; color: #ffb0a6; }
+  .sm { min-height: 44px; padding: 0 18px; font-size: 14px; }
+  button:disabled { opacity: .4; cursor: default; }
+
+  /* forms */
+  label { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #a9b6b8; }
+  input, select, textarea { width: 100%; min-height: 48px; padding: 0 16px; border: 1px solid #ffffff2e; border-radius: 12px; background: #16262a; color: #fff; font: 16px Inter, system-ui, sans-serif; color-scheme: dark; }
+  textarea { padding: 14px 16px; line-height: 1.5; }
+  input[aria-invalid], select[aria-invalid], textarea[aria-invalid] { border-color: #ffb0a6; }
+  .err { color: #ffb0a6; }
+
+  /* badges and alerts */
+  .badge { display: inline-flex; align-self: flex-start; padding: 5px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; text-transform: capitalize; }
+  .ok { background: #17382a; color: #8fe0ad; }
+  .warn { background: #3d3112; color: #ffd886; }
+  .bad { background: #42201d; color: #ffb0a6; }
+  .alert { padding: 14px 16px; border-radius: 12px; }
+
+  /* layout */
+  .panel { background: #132225; border: 1px solid #ffffff17; border-radius: 20px; padding: 28px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  .between > .badge { align-self: center; }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px; }
+  .page { display: flex; flex-direction: column; gap: 24px; padding: 56px 40px; }
+  .line { display: flex; justify-content: space-between; gap: 16px; }
+  .total { border-top: 1px solid #ffffff1f; padding-top: 16px; font-size: 20px; font-weight: 600; }
+
+  /* tour cards */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); border-top: 1px solid #ffffff1f; }
+  .card { display: flex; flex-direction: column; gap: 14px; padding: 32px 36px; border-right: 1px solid #ffffff1f; border-bottom: 1px solid #ffffff1f; }
+  .ph { position: relative; overflow: hidden; border-radius: 16px; aspect-ratio: 4 / 3; }
+  .ph img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+  .card:hover .ph img { transform: scale(1.04); }
+  .ph .badge { position: absolute; top: 14px; left: 14px; }
+
+  /* tables */
+  .table-panel { padding: 0; overflow-x: auto; }
+  table { width: 100%; min-width: 760px; border-collapse: collapse; }
+  th, td { text-align: left; padding: 16px 20px; border-bottom: 1px solid #ffffff14; }
+  th { font-size: 13px; font-weight: 400; color: #a9b6b8; }
+  tbody tr:hover { background: #ffffff08; }
+  tr:last-child td { border-bottom: 0; }
+  .thumb { width: 56px; height: 44px; border-radius: 10px; object-fit: cover; }
+  .name { display: flex; align-items: center; gap: 14px; }
+
+  dialog { max-width: 400px; color: #fff; }
+  dialog::backdrop { background: #000a; }
+
+  @media (max-width: 640px) {
+    nav { padding-left: 20px; }
+    .brand { padding: 16px 20px 16px 0; }
+    .links .last { padding: 0 20px; }
+    .page { padding: 32px 20px; }
+    .card { padding: 24px 20px; }
+    footer { padding: 24px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    .card:hover .ph img { transform: none; }
+  }
+}
