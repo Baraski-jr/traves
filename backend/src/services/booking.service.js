@@ -4,7 +4,7 @@ import User from '../models/User.js';
 import { HttpError, escapeRegex, pick, paging, paged } from '../utils.js';
 
 const populate = [
-  { path: 'package', select: 'title destination startDate price childPrice cancelled seats' },
+  { path: 'package', select: 'title destination startDate price childPrice cancelled seats imageUrl' },
   { path: 'customer', select: 'name email' },
 ];
 
