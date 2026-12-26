@@ -1,0 +1,12 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-25T12:00:00Z"},"title":"Travel agency UI design","launch":{"view":"canvas"},"pages":[],"boards":{
+"Main.dc.html":{"x":0,"y":-210,"w":1280,"h":1710,"title":"1. Home","expand":"fill"},
+"Packages.dc.html":{"x":1360,"y":0,"w":1280,"h":1500,"title":"2. Packages","expand":"fill"},
+"Details.dc.html":{"x":2720,"y":0,"w":1280,"h":1000,"title":"3. Package details","expand":"fill"},
+"Login.dc.html":{"x":0,"y":1620,"w":1280,"h":760,"title":"4. Login","expand":"fill"},
+"Bookings.dc.html":{"x":1360,"y":1620,"w":1280,"h":760,"title":"5. My bookings","expand":"fill"},
+"Admin.dc.html":{"x":2720,"y":1620,"w":1280,"h":1100,"title":"6. Admin","expand":"fill"},
+"Register.dc.html":{"x":0,"y":2840,"w":1280,"h":760,"title":"7. Register","expand":"fill"},
+"BookingDetails.dc.html":{"x":1360,"y":2840,"w":1280,"h":960,"title":"8. Booking details","expand":"fill"},
+"PackageForm.dc.html":{"x":2720,"y":2840,"w":1280,"h":1100,"title":"9. Add or edit package","expand":"fill"},
+"States.dc.html":{"x":0,"y":4060,"w":1280,"h":760,"title":"10. Loading, alerts, guards","expand":"fill"}},
+"order":["Main.dc.html","Packages.dc.html","Details.dc.html","Login.dc.html","Bookings.dc.html","Admin.dc.html","Register.dc.html","BookingDetails.dc.html","PackageForm.dc.html","States.dc.html"],"notes":{},"designSystems":[]}

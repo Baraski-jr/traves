@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Packages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+body{margin:0;background:#0f1b1e;color:#fff;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}a{color:inherit;text-decoration:none}a:hover{color:#fff}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.03em}p{margin:0;line-height:1.6}
+.h1{font-size:clamp(40px,5vw,60px);line-height:1.05}.muted{color:#a9b6b8}.u{text-decoration:underline;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:stretch;min-height:76px;padding-left:40px;border-bottom:1px solid #ffffff1f}
+.brand{display:flex;align-items:center;padding-right:40px;border-right:1px solid #ffffff1f;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.links{display:flex;flex-wrap:wrap;align-items:stretch;gap:28px}
+.links a{display:flex;align-items:center;color:#d5dddf}.links a[aria-current]{color:#fff;box-shadow:inset 0 -2px #fff}
+.links a.last{padding:0 40px;border-left:1px solid #ffffff1f;box-shadow:none}
+.btn,.btn2,.del{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:48px;padding:0 28px;border-radius:99px;border:1px solid transparent;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s}
+.btn{background:#fff;color:#0f1b1e}.btn:hover{background:#d7e6e8;color:#0f1b1e}a.btn::after{content:"";width:8px;height:8px;background:currentColor}
+.btn2{background:transparent;color:#fff;border-color:#ffffff4d}.btn2:hover{background:#ffffff14}
+.del{background:transparent;color:#ffb0a6;border-color:#ffb0a666}.del:hover{background:#ffb0a61a;color:#ffb0a6}
+.sm{min-height:44px;padding:0 18px;font-size:14px}button:disabled{opacity:.4;cursor:default}
+label{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#a9b6b8}
+input,select,textarea{width:100%;min-height:48px;padding:0 16px;border:1px solid #ffffff2e;border-radius:12px;background:#16262a;color:#fff;font:16px Inter,system-ui,sans-serif;color-scheme:dark}
+textarea{padding:14px 16px;line-height:1.5}input[aria-invalid]{border-color:#ffb0a6}.err{color:#ffb0a6}
+:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+.badge{display:inline-flex;align-self:flex-start;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.ok{background:#17382a;color:#8fe0ad}.warn{background:#3d3112;color:#ffd886}.bad{background:#42201d;color:#ffb0a6}
+.panel{background:#132225;border:1px solid #ffffff17;border-radius:20px;padding:28px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.between{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.col{display:flex;flex-direction:column;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));border-top:1px solid #ffffff1f}
+.card{display:flex;flex-direction:column;gap:14px;padding:32px 36px;border-right:1px solid #ffffff1f;border-bottom:1px solid #ffffff1f}
+.ph{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:4/3}.ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover .ph img{transform:scale(1.04)}.between>.badge{align-self:center}.ph .badge{position:absolute;top:14px;left:14px}
+.table{padding:0;overflow-x:auto}table{width:100%;min-width:760px;border-collapse:collapse}
+th,td{text-align:left;padding:16px 20px;border-bottom:1px solid #ffffff14}th{font-size:13px;font-weight:400;color:#a9b6b8}tbody tr:hover{background:#ffffff08}tr:last-child td{border-bottom:0}
+.thumb{width:56px;height:44px;border-radius:10px;object-fit:cover}.name{display:flex;align-items:center;gap:14px}
+.line{display:flex;justify-content:space-between;gap:16px}.total{border-top:1px solid #ffffff1f;padding-top:16px;font-size:20px;font-weight:600}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding:32px 40px;border-top:1px solid #ffffff1f;font-size:14px;color:#a9b6b8}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.card:hover .ph img{transform:none}}
+</style>
+</helmet>
+<div>
+<nav><a class="brand" href="Main.dc.html">Gambia Tours</a><div class="links"><a href="Packages.dc.html" aria-current="page">Packages</a><a href="Bookings.dc.html">My bookings</a><a href="Login.dc.html" class="last">Log in</a></div></nav><main>
+<div class="col" style="padding:56px 40px 32px;gap:24px">
+<h1 class="h1">All packages</h1>
+<form class="panel row" style="padding:20px">
+<label style="flex:1 1 220px">Destination<input placeholder="e.g. Banjul"></label>
+<label style="flex:0 1 170px">From date<input type="date"></label>
+<label style="flex:0 1 140px">Max price (D)<input type="number" min="0" placeholder="Any"></label>
+<label style="flex:0 1 150px">Status<select><option>All</option><option>Available</option><option>Full</option><option>Cancelled</option></select></label>
+<label style="flex:0 1 200px">Sort by<select><option>Date: soonest</option><option>Price: low to high</option><option>Price: high to low</option></select></label>
+<button type="button" class="btn">Apply</button>
+</form>
+<div class="between"><span class="muted">6 tours</span><button type="button" class="btn2 sm">Clear filters</button></div>
+</div>
+<div class="grid"><article class="card"><div class="ph"><img src="/_blob/84a8796df49c3f399180719df9f6ade3" alt=""><span class="badge ok">Available</span></div><div class="between" style="flex-wrap:nowrap"><h2 style="font-size:21px">Kunta Kinteh Island</h2><span class="muted" style="white-space:nowrap">/ 1 day</span></div><p class="muted" style="font-size:14px">Departs 16 Jan 2027 · 12 seats left</p><div class="between"><span class="muted">from <strong style="font-size:24px;color:#fff">D 2,500</strong></span><a class="btn sm" href="Details.dc.html">View tour</a></div></article><article class="card"><div class="ph"><img src="/_blob/3779e170138f9b91ff499a15d9d837e8" alt=""><span class="badge ok">Available</span></div><div class="between" style="flex-wrap:nowrap"><h2 style="font-size:21px">Abuko Nature Reserve</h2><span class="muted" style="white-space:nowrap">/ Half day</span></div><p class="muted" style="font-size:14px">Departs 9 Jan 2027 · 8 seats left</p><div class="between"><span class="muted">from <strong style="font-size:24px;color:#fff">D 1,500</strong></span><a class="btn sm" href="Details.dc.html">View tour</a></div></article><article class="card"><div class="ph"><img src="/_blob/540b968285af26e1c16287d1a2b25c07" alt=""><span class="badge ok">Available</span></div><div class="between" style="flex-wrap:nowrap"><h2 style="font-size:21px">River National Park</h2><span class="muted" style="white-space:nowrap">/ 3 days</span></div><p class="muted" style="font-size:14px">Departs 23 Jan 2027 · 6 seats left</p><div class="between"><span class="muted">from <strong style="font-size:24px;color:#fff">D 9,800</strong></span><a class="btn sm" href="Details.dc.html">View tour</a></div></article><article class="card"><div class="ph"><img src="/_blob/2c3e74c722d0fbffd20065be76164137" alt=""><span class="badge warn">Full</span></div><div class="between" style="flex-wrap:nowrap"><h2 style="font-size:21px">Banjul City Tour</h2><span class="muted" style="white-space:nowrap">/ 1 day</span></div><p class="muted" style="font-size:14px">Departs 30 Jan 2027 · No seats left</p><div class="between"><span class="muted">from <strong style="font-size:24px;color:#fff">D 1,800</strong></span><a class="btn2 sm" href="Details.dc.html">View tour</a></div></article><article class="card"><div class="ph"><img src="/_blob/e4b0003ae10995877daf9535778ab976" alt=""><span class="badge ok">Available</span></div><div class="between" style="flex-wrap:nowrap"><h2 style="font-size:21px">Kachikally Pool</h2><span class="muted" style="white-space:nowrap">/ Half day</span></div><p class="muted" style="font-size:14px">Departs 6 Feb 2027 · 10 seats left</p><div class="between"><span class="muted">from <strong style="font-size:24px;color:#fff">D 1,500</strong></span><a class="btn sm" href="Details.dc.html">View tour</a></div></article><article class="card"><div class="ph"><img src="/_blob/6d88b3e07ca247054fb20da15e363c70" alt=""><span class="badge bad">Cancelled</span></div><div class="between" style="flex-wrap:nowrap"><h2 style="font-size:21px">Janjanbureh Weekend</h2><span class="muted" style="white-space:nowrap">/ 2 days</span></div><p class="muted" style="font-size:14px">Departs 13 Feb 2027 · Not running</p><div class="between"><span class="muted">from <strong style="font-size:24px;color:#fff">D 6,500</strong></span><a class="btn2 sm" href="Details.dc.html">View tour</a></div></article></div>
+<div class="row" style="justify-content:center;padding:40px"><button class="btn2 sm" disabled>Previous</button><button class="btn sm" aria-current="page">1</button><button class="btn2 sm">2</button><button class="btn2 sm">Next</button></div>
+</main><footer><span>Gambia Tours · Web II group project</span><span class="row" style="gap:24px"><a href="Packages.dc.html">Packages</a><a href="Bookings.dc.html">My bookings</a><a href="Register.dc.html">Create account</a></span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1582}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

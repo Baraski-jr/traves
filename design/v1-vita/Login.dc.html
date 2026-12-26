@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+body{margin:0;background:#0f1b1e}
+a{color:#fff;text-decoration:none}a:hover{color:#cfe3e6}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#a9b6b8}
+input{box-sizing:border-box;height:48px;padding:0 16px;border:1px solid #ffffff2e;border-radius:10px;background:#16262a;color:#fff;font:16px Inter,system-ui,sans-serif}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:99px;background:#fff;color:#0f1b1e;font-weight:600}a.btn:hover{color:#0f1b1e}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #fff; display: flex; flex-wrap: wrap; min-height: 760px">
+<div role="img" aria-label="Desert landscape" style="flex: 1 1 420px; min-height: 240px; background: url(/_blob/540b968285af26e1c16287d1a2b25c07) center / cover no-repeat"></div>
+<main style="flex: 1 1 420px; display: flex; align-items: center; justify-content: center; padding: 40px 24px">
+<div style="width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px">
+<a href="Main.dc.html" style="font-size: 20px; font-weight: 700">Gambia Tours</a>
+<h1 style="margin: 0; font-size: 48px; letter-spacing: -.03em">Log in</h1>
+<label>Email<input type="email"></label>
+<label>Password<input type="password"></label>
+<a href="Bookings.dc.html" class="btn">Log in</a>
+<div style="font-size: 14px">New here? <a href="Register.dc.html" style="text-decoration: underline">Create an account</a></div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

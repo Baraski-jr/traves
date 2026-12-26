@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+body{margin:0;background:#0f1b1e}
+a{color:#fff;text-decoration:none}a:hover{color:#cfe3e6}
+h2{margin:0;font-size:28px;letter-spacing:-.03em;font-weight:600}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:20px 40px;border-bottom:1px solid #ffffff1f}
+nav div{display:flex;flex-wrap:wrap;gap:28px}
+input,select{box-sizing:border-box;height:48px;padding:0 16px;border:1px solid #ffffff2e;border-radius:10px;background:#16262a;color:#fff;font:16px Inter,system-ui,sans-serif;color-scheme:dark}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #ffffff1f}
+th{color:#a9b6b8;font-weight:400}
+.btn,.btn2,.del{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff4d;background:transparent;color:#fff;font:600 14px Inter,system-ui,sans-serif}
+.btn{background:#fff;color:#0f1b1e;border-color:#fff}a.btn:hover{color:#0f1b1e}.del{color:#ffb0a6;border-color:#ffb0a6}
+.badge{padding:4px 12px;border-radius:99px;font-size:13px}.ok{background:#17382a;color:#8fe0ad}.warn{background:#3d3112;color:#ffd886}
+.stat{padding:28px 40px;border-right:1px solid #ffffff1f;color:#a9b6b8}
+.stat strong{display:block;font-size:56px;color:#fff;letter-spacing:-.04em}
+nav{align-items:stretch;padding:0 0 0 40px;min-height:76px}nav>a{display:flex;align-items:center;padding-right:40px;border-right:1px solid #ffffff1f}
+nav div{align-items:center}nav div a:last-child{align-self:stretch;display:flex;align-items:center;padding:0 40px;border-left:1px solid #ffffff1f}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #fff">
+<nav><a href="Admin.dc.html" style="font-size: 22px; font-weight: 700">Gambia Tours Admin</a><div><a href="Packages.dc.html">View site</a><a href="Login.dc.html">Log out</a></div></nav>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-bottom: 1px solid #ffffff1f">
+<div class="stat"><strong>6</strong>Packages</div>
+<div class="stat"><strong>14</strong>Bookings</div>
+<div class="stat"><strong>2</strong>Pending</div>
+</div>
+<main style="padding: 40px; display: flex; flex-direction: column; gap: 24px">
+<h2>All bookings</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<input aria-label="Search customer or package" placeholder="Search customer or package" style="flex: 1 1 260px">
+<select aria-label="Filter by status"><option>All statuses</option><option>Pending</option><option>Confirmed</option><option>Rejected</option></select>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 760px">
+<thead><tr><th>Customer</th><th>Package</th><th>Travellers</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>
+<tr><td>Customer A</td><td>Kunta Kinteh Island</td><td>3</td><td><span class="badge warn">Pending</span></td><td><button class="btn">Confirm</button> <button class="del">Reject</button></td></tr>
+<tr><td>Customer C</td><td><a href="BookingDetails.dc.html" style="text-decoration: underline">Abuko Nature Reserve</a></td><td>1</td><td><span class="badge ok">Confirmed</span></td><td><button class="del">Delete</button></td></tr>
+<tr><td>Customer B</td><td>Janjanbureh Weekend</td><td>4</td><td><span class="badge warn">Pending</span></td><td><button class="btn">Confirm</button> <button class="del">Reject</button></td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px"><h2>Packages</h2><a href="PackageForm.dc.html" class="btn">Add package</a></div>
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 760px">
+<thead><tr><th>Title</th><th>Adult / child</th><th>Seats</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>
+<tr><td>Kunta Kinteh Island</td><td>D 2,500 / D 1,000</td><td>12</td><td><span class="badge ok">Available</span></td><td><button class="btn2">Edit</button> <button class="del">Delete</button></td></tr>
+<tr><td>Abuko Nature Reserve</td><td>D 1,500 / D 700</td><td>0</td><td><span class="badge warn">Full</span></td><td><button class="btn2">Edit</button> <button class="del">Delete</button></td></tr>
+</tbody>
+</table>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

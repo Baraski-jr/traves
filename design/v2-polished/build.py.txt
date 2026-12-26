@@ -1,0 +1,306 @@
+"""Build the 10 canvas screens, render each with headless Chrome, and size the canvas to fit."""
+import json, pathlib, re, subprocess
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT, SHOTS = ROOT / "canvas/project", ROOT / "render"
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+BLOB = {"hero1": "1fac37ab82e81f9614dd370c7958c0e2", "hero2": "5cebdb34ad8d3597549ba14c8f2d9799",
+        "about": "84a8796df49c3f399180719df9f6ade3", "stat1": "540b968285af26e1c16287d1a2b25c07",
+        "c2": "3779e170138f9b91ff499a15d9d837e8", "c4": "6d88b3e07ca247054fb20da15e363c70",
+        "c5": "2c3e74c722d0fbffd20065be76164137", "c6": "e4b0003ae10995877daf9535778ab976"}
+FILES = {"hero1": "hero1.webp", "hero2": "hero2.webp", "about": "about.jpg", "stat1": "stat1.webp",
+         "c2": "c2.webp", "c4": "c4.webp", "c5": "c5.webp", "c6": "c6.webp"}
+img = lambda k: "/_blob/" + BLOB[k]
+
+CSS = """
+body{margin:0;background:#0f1b1e;color:#fff;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}a{color:inherit;text-decoration:none}a:hover{color:#fff}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.03em}p{margin:0;line-height:1.6}
+.h1{font-size:clamp(40px,5vw,60px);line-height:1.05}.muted{color:#a9b6b8}.u{text-decoration:underline;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:stretch;min-height:76px;padding-left:40px;border-bottom:1px solid #ffffff1f}
+.brand{display:flex;align-items:center;padding-right:40px;border-right:1px solid #ffffff1f;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.links{display:flex;flex-wrap:wrap;align-items:stretch;gap:28px}
+.links a{display:flex;align-items:center;color:#d5dddf}.links a[aria-current]{color:#fff;box-shadow:inset 0 -2px #fff}
+.links a.last{padding:0 40px;border-left:1px solid #ffffff1f;box-shadow:none}
+.btn,.btn2,.del{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:48px;padding:0 28px;border-radius:99px;border:1px solid transparent;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s}
+.btn{background:#fff;color:#0f1b1e}.btn:hover{background:#d7e6e8;color:#0f1b1e}a.btn::after{content:"";width:8px;height:8px;background:currentColor}
+.btn2{background:transparent;color:#fff;border-color:#ffffff4d}.btn2:hover{background:#ffffff14}
+.del{background:transparent;color:#ffb0a6;border-color:#ffb0a666}.del:hover{background:#ffb0a61a;color:#ffb0a6}
+.sm{min-height:44px;padding:0 18px;font-size:14px}button:disabled{opacity:.4;cursor:default}
+label{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#a9b6b8}
+input,select,textarea{width:100%;min-height:48px;padding:0 16px;border:1px solid #ffffff2e;border-radius:12px;background:#16262a;color:#fff;font:16px Inter,system-ui,sans-serif;color-scheme:dark}
+textarea{padding:14px 16px;line-height:1.5}input[aria-invalid]{border-color:#ffb0a6}.err{color:#ffb0a6}
+:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+.badge{display:inline-flex;align-self:flex-start;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.ok{background:#17382a;color:#8fe0ad}.warn{background:#3d3112;color:#ffd886}.bad{background:#42201d;color:#ffb0a6}
+.panel{background:#132225;border:1px solid #ffffff17;border-radius:20px;padding:28px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.between{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.col{display:flex;flex-direction:column;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));border-top:1px solid #ffffff1f}
+.card{display:flex;flex-direction:column;gap:14px;padding:32px 36px;border-right:1px solid #ffffff1f;border-bottom:1px solid #ffffff1f}
+.ph{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:4/3}.ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover .ph img{transform:scale(1.04)}.between>.badge{align-self:center}.ph .badge{position:absolute;top:14px;left:14px}
+.table{padding:0;overflow-x:auto}table{width:100%;min-width:760px;border-collapse:collapse}
+th,td{text-align:left;padding:16px 20px;border-bottom:1px solid #ffffff14}th{font-size:13px;font-weight:400;color:#a9b6b8}tbody tr:hover{background:#ffffff08}tr:last-child td{border-bottom:0}
+.thumb{width:56px;height:44px;border-radius:10px;object-fit:cover}.name{display:flex;align-items:center;gap:14px}
+.line{display:flex;justify-content:space-between;gap:16px}.total{border-top:1px solid #ffffff1f;padding-top:16px;font-size:20px;font-weight:600}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding:32px 40px;border-top:1px solid #ffffff1f;font-size:14px;color:#a9b6b8}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.card:hover .ph img{transform:none}}
+"""
+
+def nav(current="", who="guest"):
+    def a(href, text, cls=""):
+        cur = ' aria-current="page"' if text == current else ""
+        return f'<a href="{href}.dc.html"{cur}{cls}>{text}</a>'
+    last = ' class="last"'
+    if who == "admin":
+        return f'<nav><a class="brand" href="Admin.dc.html">Gambia Tours&nbsp;<span class="muted">Admin</span></a><div class="links">{a("Admin","Dashboard")}{a("Packages","View site")}{a("Login","Log out",last)}</div></nav>'
+    end = a("Login", "Log in", last) if who == "guest" else a("Login", "Log out", last)
+    return f'<nav><a class="brand" href="Main.dc.html">Gambia Tours</a><div class="links">{a("Packages","Packages")}{a("Bookings","My bookings")}{end}</div></nav>'
+
+FOOT = '<footer><span>Gambia Tours · Web II group project</span><span class="row" style="gap:24px"><a href="Packages.dc.html">Packages</a><a href="Bookings.dc.html">My bookings</a><a href="Register.dc.html">Create account</a></span></footer>'
+BADGE = {"Available": "ok", "Full": "warn", "Cancelled": "bad", "Pending": "warn", "Confirmed": "ok", "Rejected": "bad"}
+badge = lambda s: f'<span class="badge {BADGE[s]}">{s}</span>'
+
+# name, photo, length, departs, seats, price, child, status
+TOURS = [
+    ("Kunta Kinteh Island", "about", "1 day", "16 Jan 2027", 12, "2,500", "1,000", "Available"),
+    ("Abuko Nature Reserve", "c2", "Half day", "9 Jan 2027", 8, "1,500", "700", "Available"),
+    ("River National Park", "stat1", "3 days", "23 Jan 2027", 6, "9,800", "5,000", "Available"),
+    ("Banjul City Tour", "c5", "1 day", "30 Jan 2027", 0, "1,800", "900", "Full"),
+    ("Kachikally Pool", "c6", "Half day", "6 Feb 2027", 10, "1,500", "700", "Available"),
+    ("Janjanbureh Weekend", "c4", "2 days", "13 Feb 2027", 9, "6,500", "3,200", "Cancelled"),
+]
+
+def card(t, level="h3"):
+    name, photo, length, departs, seats, price, _, status = t
+    note = {"Available": f"{seats} seats left", "Full": "No seats left", "Cancelled": "Not running"}[status]
+    btn = "btn" if status == "Available" else "btn2"
+    return (f'<article class="card"><div class="ph"><img src="{img(photo)}" alt="">{badge(status)}</div>'
+            f'<div class="between" style="flex-wrap:nowrap"><{level} style="font-size:21px">{name}</{level}><span class="muted" style="white-space:nowrap">/ {length}</span></div>'
+            f'<p class="muted" style="font-size:14px">Departs {departs} · {note}</p>'
+            f'<div class="between"><span class="muted">from <strong style="font-size:24px;color:#fff">D {price}</strong></span><a class="{btn} sm" href="Details.dc.html">View tour</a></div></article>')
+
+hero = f"""<header style="position:relative;min-height:880px;display:flex;flex-direction:column">
+<div role="img" aria-label="Mountains above a grassland camp" style="position:absolute;inset:0;background:url({img('hero1')}) center -8px / 148% auto no-repeat,linear-gradient(#2f6686,#9bb4bd 240px,#4a2a10 420px)"></div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(#0000001f,#00000033),url({img('hero2')}) center 130px / cover no-repeat;-webkit-mask-image:linear-gradient(transparent 470px,#000 540px);mask-image:linear-gradient(transparent 470px,#000 540px)"></div>
+<div style="position:relative">{nav()}</div>
+<div style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;padding:96px 24px 40px;text-shadow:0 2px 16px #0000004d">
+<h1 style="font-size:clamp(72px,15vw,192px);line-height:1;letter-spacing:-.05em">Gambia</h1>
+<p style="font-size:24px;line-height:1.3;max-width:440px">River islands, nature reserves and city tours, booked in one place.</p>
+<a href="Packages.dc.html" class="btn" style="text-shadow:none">Explore tours</a>
+</div>
+<form class="row" aria-label="Find a tour" style="position:relative;margin:0 40px 40px;padding:24px;border-radius:20px;background:#0f1b1ee6;border:1px solid #ffffff1a">
+<label style="flex:1 1 260px">Destination<input placeholder="Where to?"></label>
+<label style="flex:1 1 180px">From date<input type="date"></label>
+<label style="flex:1 1 160px">Max price (D)<input type="number" min="0" placeholder="Any"></label>
+<a href="Packages.dc.html" class="btn">Search</a>
+</form>
+</header>"""
+
+steps = "".join(f'<li style="padding:36px 40px;border-right:1px solid #ffffff1f;border-bottom:1px solid #ffffff1f" class="col"><span class="muted" style="font-size:56px;font-weight:600;letter-spacing:-.05em">{n}</span><h3 style="font-size:22px">{h}</h3><p class="muted">{p}</p></li>' for n, h, p in [
+    ("01", "Pick a tour", "Search by destination, date or price and see how many seats are left."),
+    ("02", "Send a request", "Add your adults, children and phone number. You pay nothing online."),
+    ("03", "Get confirmed", "An admin confirms your request. Follow its status under My bookings.")])
+
+head = lambda h, side: f'<div class="between" style="align-items:flex-end;padding:96px 40px 40px"><h2 style="font-size:clamp(40px,5vw,64px)">{h}</h2>{side}</div>'
+
+MAIN = hero + f"""<main>
+{head("Next departures", '<a class="btn2" href="Packages.dc.html">All packages</a>')}
+<div class="grid">{"".join(card(t) for t in [TOURS[1], TOURS[0], TOURS[2]])}</div>
+{head("How booking works", '<p class="muted" style="max-width:380px">Three steps from choosing a tour to a confirmed seat.</p>')}
+<ol style="list-style:none;margin:0;padding:0;border-top:1px solid #ffffff1f" class="grid">{steps}</ol>
+<section style="margin:96px 40px;padding:80px 32px;border-radius:28px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;background:linear-gradient(#0f1b1e99,#0f1b1ecc),url({img('c2')}) center / cover">
+<h2 style="font-size:clamp(36px,5vw,56px)">Ready to see The Gambia?</h2><p style="max-width:420px">Create an account and request your first tour.</p><a class="btn" href="Register.dc.html">Create account</a></section>
+</main>{FOOT}"""
+
+PACKAGES = nav("Packages") + f"""<main>
+<div class="col" style="padding:56px 40px 32px;gap:24px">
+<h1 class="h1">All packages</h1>
+<form class="panel row" style="padding:20px">
+<label style="flex:1 1 220px">Destination<input placeholder="e.g. Banjul"></label>
+<label style="flex:0 1 170px">From date<input type="date"></label>
+<label style="flex:0 1 140px">Max price (D)<input type="number" min="0" placeholder="Any"></label>
+<label style="flex:0 1 150px">Status<select><option>All</option><option>Available</option><option>Full</option><option>Cancelled</option></select></label>
+<label style="flex:0 1 200px">Sort by<select><option>Date: soonest</option><option>Price: low to high</option><option>Price: high to low</option></select></label>
+<button type="button" class="btn">Apply</button>
+</form>
+<div class="between"><span class="muted">6 tours</span><button type="button" class="btn2 sm">Clear filters</button></div>
+</div>
+<div class="grid">{"".join(card(t, "h2") for t in TOURS)}</div>
+<div class="row" style="justify-content:center;padding:40px"><button class="btn2 sm" disabled>Previous</button><button class="btn sm" aria-current="page">1</button><button class="btn2 sm">2</button><button class="btn2 sm">Next</button></div>
+</main>{FOOT}"""
+
+facts = "".join(f'<div style="padding:18px 24px" class="col"><span class="muted" style="font-size:13px">{k}</span><strong style="font-size:18px">{v}</strong></div>' for k, v in [("Departs", "16 Jan 2027"), ("Duration", "1 day"), ("Seats left", "12"), ("Destination", "Juffureh")])
+line = lambda k, v, cls="": f'<div class="line {cls}"><span class="muted">{k}</span><span>{v}</span></div>'
+
+DETAILS = nav("Packages") + f"""<main style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:32px;padding:40px">
+<section class="col" style="flex:999 1 560px;min-width:0;gap:24px">
+<a href="Packages.dc.html" class="muted">← All packages</a>
+<h1 class="h1">Kunta Kinteh Island</h1>
+<img src="{img('about')}" alt="Kunta Kinteh Island tour photo" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px">
+<div class="panel two" style="padding:6px 0;gap:0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">{facts}</div>
+<h2 style="font-size:28px;margin-top:8px">About this tour</h2>
+<p class="muted" style="font-size:18px;max-width:640px">A day trip by road and boat to the historic island on the River Gambia, with a guided visit to the fort ruins and the museum at Juffureh. Lunch is included.</p>
+</section>
+<aside class="panel col" style="flex:1 1 340px;position:sticky;top:24px" aria-label="Book this tour">
+{badge("Available")}<span><strong style="font-size:36px;letter-spacing:-.03em">D 2,500</strong> <span class="muted">per adult</span></span>
+<span class="muted">D 1,000 per child</span>
+<div class="two" style="grid-template-columns:1fr 1fr"><label>Adults<input type="number" value="2" min="1" max="20"></label><label>Children<input type="number" value="1" min="0" max="19"></label></div>
+<label>Phone number<input type="tel" placeholder="+220"></label>
+{line("2 adults × D 2,500", "D 5,000")}{line("1 child × D 1,000", "D 1,000")}
+<div class="line total"><span>Total</span><span>D 6,000</span></div>
+<a href="Bookings.dc.html" class="btn">Request booking</a>
+<p class="muted" style="font-size:13px;text-align:center">You pay nothing online. An admin confirms your request.</p>
+</aside>
+</main>{FOOT}"""
+
+def auth(photo, alt, title, sub, fields, button, foot):
+    return f"""<div style="display:flex;flex-wrap:wrap;min-height:820px">
+<div style="flex:1 1 480px;min-height:280px;display:flex;align-items:flex-end;padding:48px;background:linear-gradient(transparent 45%,#0f1b1ecc),url({img(photo)}) center / cover" role="img" aria-label="{alt}">
+<p style="font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.2;max-width:480px;text-wrap:balance">River islands and nature reserves, booked in one place.</p></div>
+<main style="flex:1 1 480px;display:flex;align-items:center;justify-content:center;padding:48px 24px">
+<form class="col" style="width:100%;max-width:400px">
+<a href="Main.dc.html" style="font-size:20px;font-weight:700">Gambia Tours</a>
+<div><h1 style="font-size:48px">{title}</h1><p class="muted">{sub}</p></div>
+{fields}
+<a href="Bookings.dc.html" class="btn">{button}</a>
+<p class="muted" style="font-size:14px;text-align:center">{foot}</p>
+</form></main></div>"""
+
+LOGIN = auth("stat1", "Desert landscape", "Welcome back", "Log in to book and follow your tours.",
+    '<label>Email<input type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input type="password" autocomplete="current-password"></label>',
+    "Log in", 'New here? <a class="u" href="Register.dc.html">Create an account</a>')
+REGISTER = auth("c2", "Country road lined with trees", "Create account", "It takes less than a minute.",
+    '<label>Full name<input autocomplete="name" value="Customer A"></label><label>Email<input type="email" value="customer@" aria-invalid="true"><span class="err">Enter a valid email address.</span></label><label>Password<input type="password" value="abc" aria-invalid="true"><span class="err">Use at least 8 characters.</span></label><label>Confirm password<input type="password"></label>',
+    "Register", 'Have an account? <a class="u" href="Login.dc.html">Log in</a>')
+
+name_cell = lambda name, photo: f'<span class="name"><img class="thumb" src="{img(photo)}" alt="">{name}</span>'
+def table(cols, rows):
+    return ('<div class="panel table"><table><thead><tr>' + "".join(f"<th>{c}</th>" for c in cols) + "</tr></thead><tbody>"
+            + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
+pager = '<div class="between"><span class="muted" style="font-size:14px">Page 1 of {n}</span><span class="row"><button class="btn2 sm" disabled>Previous</button><button class="btn2 sm"{off}>Next</button></span></div>'
+filters = lambda ph: f'<div class="row"><input aria-label="{ph}" placeholder="{ph}" style="flex:1 1 260px;width:auto"><select aria-label="Filter by status" style="flex:0 1 200px;width:auto"><option>All statuses</option><option>Pending</option><option>Confirmed</option><option>Rejected</option></select></div>'
+
+BOOKINGS = nav("My bookings", "user") + f"""<main class="col" style="padding:56px 40px;gap:24px;min-height:680px">
+<div class="between"><h1 class="h1">My bookings</h1><a class="btn" href="Packages.dc.html">Find more tours</a></div>
+{filters("Search by package")}
+{table(["Package", "Departs", "Travellers", "Total", "Status", "Actions"], [
+    [f'<a class="u" href="BookingDetails.dc.html">{name_cell("Kunta Kinteh Island", "about")}</a>', "16 Jan 2027", "2 adults, 1 child", "D 6,000", badge("Pending"), '<button class="btn2 sm">Edit</button> <button class="del sm">Cancel</button>'],
+    [name_cell("Abuko Nature Reserve", "c2"), "9 Jan 2027", "1 adult", "D 1,500", badge("Confirmed"), '<button class="del sm">Cancel</button>'],
+    [name_cell("River National Park", "stat1"), "23 Jan 2027", "2 adults", "D 19,600", badge("Rejected"), '<button class="del sm">Remove</button>']])}
+{pager.format(n=1, off=" disabled")}
+</main>{FOOT}"""
+
+DETAIL_BOOKING = nav("My bookings", "user") + f"""<main class="col" style="max-width:1080px;margin:0 auto;padding:48px 32px;gap:24px">
+<a href="Bookings.dc.html" class="muted">← My bookings</a>
+<div class="between"><h1 class="h1">Kunta Kinteh Island</h1>{badge("Pending")}</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:24px;align-items:start">
+<section class="panel col" aria-label="Summary"><img src="{img('about')}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px">
+{line("Departs", "16 Jan 2027")}{line("Booked on", "25 Dec 2026")}{line("Travellers", "2 adults, 1 child")}{line("2 adults × D 2,500", "D 5,000")}{line("1 child × D 1,000", "D 1,000")}
+<div class="line total"><span>Total</span><span>D 6,000</span></div></section>
+<form class="panel col" aria-label="Edit booking"><h2 style="font-size:24px">Edit booking</h2><p class="muted" style="font-size:14px">You can make changes while it is pending.</p>
+<div class="two" style="grid-template-columns:1fr 1fr"><label>Adults<input type="number" min="1" max="20" value="2"></label><label>Children<input type="number" min="0" max="19" value="1"></label></div>
+<label>Phone number<input type="tel" value="+220"></label>
+<button type="button" class="btn">Save changes</button><button type="button" class="del">Cancel booking</button></form>
+</div></main>{FOOT}"""
+
+stats = "".join(f'<div class="panel col" style="gap:4px{extra}"><span class="muted">{k}</span><strong style="font-size:56px;letter-spacing:-.04em;line-height:1.1;{color}">{v}</strong><span class="muted" style="font-size:13px">{s}</span></div>' for k, v, s, extra, color in [
+    ("Packages", 6, "4 open for booking", "", ""), ("Bookings", 14, "All time", "", ""),
+    ("Waiting for you", 2, "Pending requests", ";border-color:#ffd88666", "color:#ffd886")])
+decide = '<button class="btn sm">Confirm</button> <button class="del sm">Reject</button>'
+ADMIN = nav("Dashboard", "admin") + f"""<main class="col" style="padding:48px 40px;gap:24px">
+<h1 class="h1">Dashboard</h1>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px">{stats}</div>
+<h2 style="font-size:28px;margin-top:24px">Bookings</h2>
+{filters("Search customer or package")}
+{table(["Customer", "Package", "Travellers", "Total", "Status", "Actions"], [
+    ['Customer A<br><span class="muted" style="font-size:13px">+220 000 0001</span>', "Kunta Kinteh Island", "3", "D 6,000", badge("Pending"), decide],
+    ['Customer B<br><span class="muted" style="font-size:13px">+220 000 0002</span>', "River National Park", "4", "D 29,600", badge("Pending"), decide],
+    ['Customer C<br><span class="muted" style="font-size:13px">+220 000 0003</span>', '<a class="u" href="BookingDetails.dc.html">Abuko Nature Reserve</a>', "1", "D 1,500", badge("Confirmed"), '<button class="del sm">Delete</button>']])}
+{pager.format(n=2, off="")}
+<div class="between" style="margin-top:24px"><h2 style="font-size:28px">Packages</h2><a href="PackageForm.dc.html" class="btn">Add package</a></div>
+{table(["Title", "Departs", "Adult / child", "Seats", "Status", "Actions"], [
+    [name_cell(t[0], t[1]), t[3], f"D {t[5]} / D {t[6]}", t[4], badge(t[7]), '<a class="btn2 sm" href="PackageForm.dc.html">Edit</a> <button class="del sm">Delete</button>'] for t in TOURS[:4]])}
+{pager.format(n=2, off="")}
+</main>"""
+
+group = lambda title, body: f'<fieldset class="panel col" style="margin:0"><legend style="float:left;width:100%;font-size:20px;font-weight:600;padding:0">{title}</legend>{body}</fieldset>'
+FORM = nav("", "admin") + f"""<main class="col" style="max-width:760px;margin:0 auto;padding:48px 24px;gap:20px">
+<a href="Admin.dc.html" class="muted">← Dashboard</a>
+<div><h1 class="h1">Add package</h1><p class="muted" style="margin-top:10px">Edit package uses this same form, filled in.</p></div>
+{group("Tour", '<div class="two"><label>Title<input></label><label>Destination<input></label></div><label>Description<textarea rows="4"></textarea></label><label>Image URL<input type="url" placeholder="https://"></label>')}
+{group("Price and seats", '<div class="two"><label>Adult price (D)<input type="number" min="1" value="0" aria-invalid="true"><span class="err">Price must be more than 0.</span></label><label>Child price (D)<input type="number" min="0"></label><label>Seats<input type="number" min="0"></label></div>')}
+{group("Dates and status", '<div class="two"><label>Start date<input type="date"></label><label>Duration (days)<input type="number" min="1"></label><label>Status<select><option>Open for booking</option><option>Cancelled</option></select></label></div>')}
+<div class="row" style="justify-content:flex-end"><a href="Admin.dc.html" class="btn2">Cancel</a><a href="Admin.dc.html" class="btn">Save package</a></div>
+</main>"""
+
+state = lambda title, body: f'<section class="panel col"><h2 style="font-size:17px">{title}</h2>{body}</section>'
+note = lambda cls, text: f'<div class="{cls}" role="status" style="padding:14px 16px;border-radius:12px">{text}</div>'
+bar = lambda w, h=14: f'<div class="pulse" style="width:{w};height:{h}px;border-radius:8px;background:#ffffff17"></div>'
+STATES = f"""<main style="max-width:1120px;margin:0 auto;padding:40px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px">
+{state("Loading spinner", '<div class="name"><span aria-hidden="true" style="width:28px;height:28px;border:4px solid #ffffff2e;border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite"></span>Loading packages...</div>')}
+{state("Loading cards", bar("100%", 120) + bar("70%") + bar("45%"))}
+{state("Alerts", note("ok", "Booking request sent.") + note("bad", "Could not reach the server. Try again.") + note("warn", "Only 1 seat left on this package."))}
+{state("Confirm delete", '<p>Delete "Abuko Nature Reserve"? This cannot be undone.</p><div class="row"><button class="del">Delete</button><button class="btn2">Keep it</button></div>')}
+{state("Empty list", '<p class="muted">No packages match your search.</p><a class="btn2" style="align-self:flex-start" href="Packages.dc.html">Clear filters</a>')}
+{state("Route guard: not logged in", '<p class="muted">Please log in to book a tour.</p><a class="btn" style="align-self:flex-start" href="Login.dc.html">Go to login</a>')}
+{state("Route guard: wrong role", '<p class="muted">403. This page is for admins only.</p><a class="btn2" style="align-self:flex-start" href="Main.dc.html">Back to home</a>')}
+{state("Page not found", '<p class="muted">404. We could not find that tour.</p><a class="btn2" style="align-self:flex-start" href="Packages.dc.html">See all packages</a>')}
+</main>"""
+
+PAGES = [("Main", "Home", MAIN), ("Packages", "Packages", PACKAGES), ("Details", "Package details", DETAILS),
+         ("Login", "Log in", LOGIN), ("Bookings", "My bookings", BOOKINGS), ("Admin", "Admin", ADMIN),
+         ("Register", "Register", REGISTER), ("BookingDetails", "Booking details", DETAIL_BOOKING),
+         ("PackageForm", "Add or edit package", FORM), ("States", "Loading, alerts, guards", STATES)]
+FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">'
+ANIM = "@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.4}}.pulse{animation:pulse 1.4s ease-in-out infinite}"
+
+def chrome(*args):
+    return subprocess.run([CHROME, "--headless=new", "--hide-scrollbars", "--virtual-time-budget=4000", *args],
+                          check=True, capture_output=True, text=True, timeout=90).stdout
+
+heights = {}
+for key, title, body in PAGES:
+    css = CSS + (ANIM if key == "States" else "")
+    local = f"<!doctype html><meta charset=utf-8>{FONT}<style>{css}</style><div id=r>{body}</div>"
+    for k in BLOB:
+        local = local.replace(img(k), (ROOT / "vita" / FILES[k]).as_uri())
+    page = SHOTS / f"{key}.html"
+    page.write_text(local + "<script>document.body.dataset.h=Math.ceil(document.getElementById('r').getBoundingClientRect().height)</script>")
+    h = 16 + int(re.search(r'data-h="(\d+)"', chrome("--window-size=1280,900", "--dump-dom", page.as_uri()))[1])
+    heights[key] = h
+    chrome(f"--window-size=1280,{h}", f"--screenshot={SHOTS / (key + '.png')}", page.as_uri())
+    (OUT / f"{key}.dc.html").write_text(f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{title}</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+{FONT}
+<style>{css}</style>
+</helmet>
+<div>
+{body}
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1280,"height":{h}}}}}'>
+class Component extends DCLogic {{ renderVals() {{ return {{}}; }} }}
+</script>
+</body>
+</html>
+""")
+
+canvas = json.loads((OUT / "canvas.json").read_text())
+y = 0
+for i in range(0, len(PAGES), 3):
+    row = PAGES[i:i + 3]
+    for col, (key, _, _) in enumerate(row):
+        canvas["boards"][key + ".dc.html"].update(x=col * 1360, y=y, h=heights[key])
+    y += max(heights[k] for k, _, _ in row) + 120
+(OUT / "canvas.json").write_text(json.dumps(canvas, separators=(",", ":")))
+print(heights)

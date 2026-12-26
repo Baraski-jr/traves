@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My bookings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+body{margin:0;background:#0f1b1e}
+a{color:#fff;text-decoration:none}a:hover{color:#cfe3e6}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:20px 40px;border-bottom:1px solid #ffffff1f}
+nav div{display:flex;flex-wrap:wrap;gap:28px}
+input{box-sizing:border-box;width:100%;max-width:360px;height:48px;padding:0 16px;border:1px solid #ffffff2e;border-radius:10px;background:#16262a;color:#fff;font:16px Inter,system-ui,sans-serif}
+th,td{text-align:left;padding:16px 12px;border-bottom:1px solid #ffffff1f}
+th{color:#a9b6b8;font-weight:400}
+.btn2,.del{min-height:44px;padding:0 18px;border-radius:99px;background:transparent;color:#fff;border:1px solid #ffffff4d;font:600 14px Inter,system-ui,sans-serif}
+.del{color:#ffb0a6;border-color:#ffb0a6}
+.badge{padding:4px 12px;border-radius:99px;font-size:13px}.ok{background:#17382a;color:#8fe0ad}.warn{background:#3d3112;color:#ffd886}
+nav{align-items:stretch;padding:0 0 0 40px;min-height:76px}nav>a{display:flex;align-items:center;padding-right:40px;border-right:1px solid #ffffff1f}
+nav div{align-items:center}nav div a:last-child{align-self:stretch;display:flex;align-items:center;padding:0 40px;border-left:1px solid #ffffff1f}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #fff">
+<nav><a href="Main.dc.html" style="font-size: 22px; font-weight: 700">Gambia Tours</a><div><a href="Packages.dc.html">Packages</a><a href="Bookings.dc.html">My bookings</a><a href="Login.dc.html">Log out</a></div></nav>
+<main style="padding: 56px 40px; display: flex; flex-direction: column; gap: 24px">
+<h1 style="margin: 0; font-size: 56px; letter-spacing: -.03em">My bookings</h1>
+<input aria-label="Search my bookings" placeholder="Search by package">
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 760px">
+<thead><tr><th>Package</th><th>Date</th><th>Travellers</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>
+<tr><td><a href="BookingDetails.dc.html" style="text-decoration: underline">Kunta Kinteh Island</a></td><td>16 Jan 2027</td><td>2 adults, 1 child</td><td>D 6,000</td><td><span class="badge warn">Pending</span></td><td><button class="btn2">Edit</button> <button class="del">Cancel</button></td></tr>
+<tr><td>Abuko Nature Reserve</td><td>9 Jan 2027</td><td>1 adult</td><td>D 1,500</td><td><span class="badge ok">Confirmed</span></td><td><button class="del">Cancel</button></td></tr>
+</tbody>
+</table>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

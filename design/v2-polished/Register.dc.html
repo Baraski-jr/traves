@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Register</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+body{margin:0;background:#0f1b1e;color:#fff;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}a{color:inherit;text-decoration:none}a:hover{color:#fff}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.03em}p{margin:0;line-height:1.6}
+.h1{font-size:clamp(40px,5vw,60px);line-height:1.05}.muted{color:#a9b6b8}.u{text-decoration:underline;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:stretch;min-height:76px;padding-left:40px;border-bottom:1px solid #ffffff1f}
+.brand{display:flex;align-items:center;padding-right:40px;border-right:1px solid #ffffff1f;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.links{display:flex;flex-wrap:wrap;align-items:stretch;gap:28px}
+.links a{display:flex;align-items:center;color:#d5dddf}.links a[aria-current]{color:#fff;box-shadow:inset 0 -2px #fff}
+.links a.last{padding:0 40px;border-left:1px solid #ffffff1f;box-shadow:none}
+.btn,.btn2,.del{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:48px;padding:0 28px;border-radius:99px;border:1px solid transparent;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s}
+.btn{background:#fff;color:#0f1b1e}.btn:hover{background:#d7e6e8;color:#0f1b1e}a.btn::after{content:"";width:8px;height:8px;background:currentColor}
+.btn2{background:transparent;color:#fff;border-color:#ffffff4d}.btn2:hover{background:#ffffff14}
+.del{background:transparent;color:#ffb0a6;border-color:#ffb0a666}.del:hover{background:#ffb0a61a;color:#ffb0a6}
+.sm{min-height:44px;padding:0 18px;font-size:14px}button:disabled{opacity:.4;cursor:default}
+label{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#a9b6b8}
+input,select,textarea{width:100%;min-height:48px;padding:0 16px;border:1px solid #ffffff2e;border-radius:12px;background:#16262a;color:#fff;font:16px Inter,system-ui,sans-serif;color-scheme:dark}
+textarea{padding:14px 16px;line-height:1.5}input[aria-invalid]{border-color:#ffb0a6}.err{color:#ffb0a6}
+:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+.badge{display:inline-flex;align-self:flex-start;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.ok{background:#17382a;color:#8fe0ad}.warn{background:#3d3112;color:#ffd886}.bad{background:#42201d;color:#ffb0a6}
+.panel{background:#132225;border:1px solid #ffffff17;border-radius:20px;padding:28px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.between{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.col{display:flex;flex-direction:column;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));border-top:1px solid #ffffff1f}
+.card{display:flex;flex-direction:column;gap:14px;padding:32px 36px;border-right:1px solid #ffffff1f;border-bottom:1px solid #ffffff1f}
+.ph{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:4/3}.ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover .ph img{transform:scale(1.04)}.between>.badge{align-self:center}.ph .badge{position:absolute;top:14px;left:14px}
+.table{padding:0;overflow-x:auto}table{width:100%;min-width:760px;border-collapse:collapse}
+th,td{text-align:left;padding:16px 20px;border-bottom:1px solid #ffffff14}th{font-size:13px;font-weight:400;color:#a9b6b8}tbody tr:hover{background:#ffffff08}tr:last-child td{border-bottom:0}
+.thumb{width:56px;height:44px;border-radius:10px;object-fit:cover}.name{display:flex;align-items:center;gap:14px}
+.line{display:flex;justify-content:space-between;gap:16px}.total{border-top:1px solid #ffffff1f;padding-top:16px;font-size:20px;font-weight:600}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding:32px 40px;border-top:1px solid #ffffff1f;font-size:14px;color:#a9b6b8}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.card:hover .ph img{transform:none}}
+</style>
+</helmet>
+<div>
+<div style="display:flex;flex-wrap:wrap;min-height:820px">
+<div style="flex:1 1 480px;min-height:280px;display:flex;align-items:flex-end;padding:48px;background:linear-gradient(transparent 45%,#0f1b1ecc),url(/_blob/3779e170138f9b91ff499a15d9d837e8) center / cover" role="img" aria-label="Country road lined with trees">
+<p style="font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.2;max-width:480px;text-wrap:balance">River islands and nature reserves, booked in one place.</p></div>
+<main style="flex:1 1 480px;display:flex;align-items:center;justify-content:center;padding:48px 24px">
+<form class="col" style="width:100%;max-width:400px">
+<a href="Main.dc.html" style="font-size:20px;font-weight:700">Gambia Tours</a>
+<div><h1 style="font-size:48px">Create account</h1><p class="muted">It takes less than a minute.</p></div>
+<label>Full name<input autocomplete="name" value="Customer A"></label><label>Email<input type="email" value="customer@" aria-invalid="true"><span class="err">Enter a valid email address.</span></label><label>Password<input type="password" value="abc" aria-invalid="true"><span class="err">Use at least 8 characters.</span></label><label>Confirm password<input type="password"></label>
+<a href="Bookings.dc.html" class="btn">Register</a>
+<p class="muted" style="font-size:14px;text-align:center">Have an account? <a class="u" href="Login.dc.html">Log in</a></p>
+</form></main></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":836}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Packages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+body{margin:0;background:#0f1b1e}
+a{color:#fff;text-decoration:none}a:hover{color:#cfe3e6}
+h1,h2{margin:0;letter-spacing:-.03em;font-weight:600}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:20px 40px;border-bottom:1px solid #ffffff1f}
+nav div{display:flex;flex-wrap:wrap;gap:28px}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#a9b6b8}
+input,select{box-sizing:border-box;height:48px;padding:0 16px;border:1px solid #ffffff2e;border-radius:10px;background:#16262a;color:#fff;font:16px Inter,system-ui,sans-serif;color-scheme:dark}
+.btn,.btn2{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0 24px;border-radius:99px;border:1px solid #ffffff4d;background:transparent;color:#fff;font:600 15px Inter,system-ui,sans-serif}
+.btn{background:#fff;color:#0f1b1e;border-color:#fff}a.btn:hover{color:#0f1b1e}
+.muted{color:#a9b6b8}
+.badge{padding:4px 12px;border-radius:99px;font-size:13px}
+a.btn::after{content:"";width:8px;height:8px;margin-left:16px;background:currentColor}
+nav{align-items:stretch;padding:0 0 0 40px;min-height:76px}nav>a{display:flex;align-items:center;padding-right:40px;border-right:1px solid #ffffff1f}
+nav div{align-items:center}nav div a:last-child{align-self:stretch;display:flex;align-items:center;padding:0 40px;border-left:1px solid #ffffff1f}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #fff">
+<nav><a href="Main.dc.html" style="font-size: 22px; font-weight: 700">Gambia Tours</a><div><a href="Packages.dc.html">Packages</a><a href="Bookings.dc.html">My bookings</a><a href="Login.dc.html">Log in</a></div></nav>
+<header style="padding: 56px 40px 32px; display: flex; flex-direction: column; gap: 28px">
+<h1 style="font-size: 56px">All packages</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<label style="flex: 1 1 260px">Search destination<input placeholder="e.g. Banjul"></label>
+<label style="flex: 0 1 160px">Max price (D)<input type="number" placeholder="Any"></label>
+<label style="flex: 0 1 180px">Status<select><option>All</option><option>Available</option><option>Full</option><option>Cancelled</option></select></label>
+<label style="flex: 0 1 200px">Sort by<select><option>Date: soonest</option><option>Price: low to high</option><option>Price: high to low</option></select></label>
+<button class="btn">Filter</button>
+</div>
+</header>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); border-top: 1px solid #ffffff1f">
+<sc-for list="{{ tours }}" as="t" hint-placeholder-count="6">
+<article style="padding: 28px 40px; border-right: 1px solid #ffffff1f; border-bottom: 1px solid #ffffff1f; display: flex; flex-direction: column; gap: 14px">
+<h2 style="font-size: 20px">{{ t.name }}</h2>
+<img src="{{ t.img }}" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover">
+<div style="display: flex; justify-content: space-between; align-items: center"><span class="muted">{{ t.meta }}</span><span class="badge" style="background: {{ t.badgeBg }}; color: {{ t.badgeColor }}">{{ t.status }}</span></div>
+<div>from <strong style="font-size: 22px">{{ t.price }}</strong></div>
+<a href="Details.dc.html" class="btn">View tour</a>
+</article>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: center; gap: 8px; padding: 32px"><button class="btn">1</button><button class="btn2">2</button><button class="btn2">Next</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+const looks = { Available: ['#17382a', '#8fe0ad'], Full: ['#3d3112', '#ffd886'], Cancelled: ['#42201d', '#ffb0a6'] };
+const photos = { 'Kunta Kinteh Island': '84a8796df49c3f399180719df9f6ade3', 'Abuko Nature Reserve': '3779e170138f9b91ff499a15d9d837e8', 'River National Park': '540b968285af26e1c16287d1a2b25c07', 'Banjul City Tour': '2c3e74c722d0fbffd20065be76164137', 'Kachikally Pool': 'e4b0003ae10995877daf9535778ab976', 'Janjanbureh Weekend': '6d88b3e07ca247054fb20da15e363c70' };
+const tour = (name, meta, price, status) => ({ name, meta, price, status, img: '/_blob/' + photos[name], badgeBg: looks[status][0], badgeColor: looks[status][1] });
+return { tours: [
+tour('Kunta Kinteh Island', '1 day · 12 seats', 'D 2,500', 'Available'),
+tour('Abuko Nature Reserve', 'Half day · 8 seats', 'D 1,500', 'Available'),
+tour('River National Park', '3 days · 6 seats', 'D 9,800', 'Available'),
+tour('Banjul City Tour', '1 day · 0 seats', 'D 1,800', 'Full'),
+tour('Kachikally Pool', 'Half day · 10 seats', 'D 1,500', 'Available'),
+tour('Janjanbureh Weekend', '2 days · 9 seats', 'D 6,500', 'Cancelled')
+] };
+}
+}
+</script>
+</body>
+</html>
