@@ -2,7 +2,18 @@ import Package from '../models/Package.js';
 import Booking from '../models/Booking.js';
 import { HttpError, escapeRegex, pick, paging, paged } from '../utils.js';
 
-const FIELDS = ['title', 'destination', 'description', 'price', 'seats', 'startDate', 'durationDays', 'imageUrl'];
+const FIELDS = ['title', 'destination', 'description', 'price', 'childPrice', 'cancelled', 'seats', 'startDate', 'durationDays', 'imageUrl'];
+
+const SORTS = {
+  dateAsc: { startDate: 1, _id: 1 },
+  priceAsc: { price: 1, _id: 1 },
+  priceDesc: { price: -1, _id: 1 },
+};
+const STATUSES = {
+  available: { cancelled: { $ne: true }, seats: { $gt: 0 } },
+  full: { cancelled: { $ne: true }, seats: 0 },
+  cancelled: { cancelled: true },
+};
 
 export async function list(query) {
   const filter = {};
@@ -13,9 +24,12 @@ export async function list(query) {
   if (Number(query.maxPrice) > 0) filter.price = { $lte: Number(query.maxPrice) };
   if (query.from && !Number.isNaN(Date.parse(query.from))) filter.startDate = { $gte: new Date(query.from) };
 
+  if (Object.hasOwn(STATUSES, query.status)) Object.assign(filter, STATUSES[query.status]);
+  const sort = Object.hasOwn(SORTS, query.sort) ? SORTS[query.sort] : SORTS.dateAsc;
+
   const p = paging(query);
   const [items, total] = await Promise.all([
-    Package.find(filter).sort({ startDate: 1, _id: 1 }).skip(p.skip).limit(p.limit),
+    Package.find(filter).sort(sort).skip(p.skip).limit(p.limit),
     Package.countDocuments(filter),
   ]);
   return paged(items, total, p);

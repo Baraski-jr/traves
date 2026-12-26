@@ -52,7 +52,7 @@ test('auth, roles, CRUD and seat accounting', { skip: !uri && 'set MONGODB_URI t
 
   const body = {
     title: 'Island trip', destination: 'Kunta Kinteh', description: 'A day out',
-    price: 2500, seats: 5, startDate: '2030-01-16', durationDays: 1,
+    price: 2500, childPrice: 1000, seats: 5, startDate: '2030-01-16', durationDays: 1,
   };
   assert.equal((await call('POST', '/api/packages', { body })).status, 401);
   assert.equal((await call('POST', '/api/packages', { token: cust, body })).status, 403);
@@ -65,8 +65,8 @@ test('auth, roles, CRUD and seat accounting', { skip: !uri && 'set MONGODB_URI t
   assert.equal((await call('GET', '/api/packages/nope')).status, 400);
   assert.equal((await call('PUT', `/api/packages/${pkg._id}`, { token: admin, body: { title: 'Fort trip' } })).data.title, 'Fort trip');
 
-  const book = (travellers, token = cust) =>
-    call('POST', '/api/bookings', { token, body: { packageId: pkg._id, travellers, phone: '+220 1234567' } });
+  const book = (adults, token = cust, children = 0) =>
+    call('POST', '/api/bookings', { token, body: { packageId: pkg._id, adults, children, phone: '+220 1234567' } });
 
   // two 3-seat requests for 5 seats: only one may win
   const race = await Promise.all([book(3), book(3)]);
@@ -81,8 +81,14 @@ test('auth, roles, CRUD and seat accounting', { skip: !uri && 'set MONGODB_URI t
   assert.equal((await call('GET', '/api/bookings', { token: other })).data.total, 0);
   assert.equal((await call('GET', '/api/bookings?q=ann', { token: admin })).data.total, 1);
 
-  assert.equal((await call('PUT', url, { token: cust, body: { travellers: 9 } })).status, 409);
-  assert.equal((await call('PUT', url, { token: cust, body: { travellers: 1 } })).status, 200);
+  assert.equal((await call('PUT', url, { token: cust, body: { adults: 9 } })).status, 409);
+  assert.equal((await call('PUT', url, { token: cust, body: { adults: 1 } })).status, 200);
+  assert.equal(await seats(), 4);
+  const family = (await call('PUT', url, { token: cust, body: { adults: 1, children: 2 } })).data;
+  assert.equal(family.total, 2500 + 2 * 1000);
+  assert.equal(family.travellers, 3);
+  assert.equal(await seats(), 2, 'children take seats too');
+  await call('PUT', url, { token: cust, body: { children: 0 } });
   assert.equal(await seats(), 4);
 
   assert.equal((await call('DELETE', `/api/packages/${pkg._id}`, { token: admin })).status, 409);
@@ -96,5 +102,26 @@ test('auth, roles, CRUD and seat accounting', { skip: !uri && 'set MONGODB_URI t
   const second = (await book(2)).data;
   assert.equal((await call('DELETE', `/api/bookings/${second._id}`, { token: cust })).status, 204);
   assert.equal(await seats(), 5);
+
+  // status and sorting
+  const list = async (query) => (await call('GET', `/api/packages?${query}`)).data.items.map((p) => p.title);
+  const cheap = (await call('POST', '/api/packages', {
+    token: admin, body: { ...body, title: 'Cheap trip', price: 100, seats: 0, startDate: '2031-01-01' },
+  })).data;
+  assert.equal(cheap.status, 'full');
+  assert.deepEqual(await list('sort=priceAsc'), ['Cheap trip', 'Fort trip']);
+  assert.deepEqual(await list('sort=priceDesc'), ['Fort trip', 'Cheap trip']);
+  assert.deepEqual(await list('sort=__proto__&status=constructor'), ['Fort trip', 'Cheap trip']);
+  assert.deepEqual(await list('status=full'), ['Cheap trip']);
+  assert.deepEqual(await list('status=available'), ['Fort trip']);
+
+  const third = (await book(1)).data;
+  const off = await call('PUT', `/api/packages/${pkg._id}`, { token: admin, body: { cancelled: true } });
+  assert.equal(off.data.status, 'cancelled');
+  assert.equal((await book(1)).status, 409);
+  const thirdUrl = `/api/bookings/${third._id}`;
+  assert.equal((await call('PUT', thirdUrl, { token: cust, body: { adults: 2 } })).status, 409);
+  assert.equal((await call('PATCH', `${thirdUrl}/status`, { token: admin, body: { status: 'confirmed' } })).status, 409);
+  assert.equal((await call('PATCH', `${thirdUrl}/status`, { token: admin, body: { status: 'rejected' } })).status, 200);
   assert.equal((await call('DELETE', `/api/packages/${pkg._id}`, { token: admin })).status, 204);
 });
