@@ -5,6 +5,7 @@ import Loading from '../components/Loading.jsx';
 import Notice from '../components/Notice.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useFetch } from '../hooks/useFetch.js';
+import { uploadImage } from '../services/images.js';
 import { createPackage, getPackage, updatePackage } from '../services/packages.js';
 
 const toValues = (tour) => ({
@@ -37,8 +38,10 @@ function Form({ id, tour }) {
 
   const submit = (e) => {
     e.preventDefault();
-    const values = Object.fromEntries(new FormData(e.currentTarget));
+    const { photo, ...values } = Object.fromEntries(new FormData(e.currentTarget));
     run(async () => {
+      // a chosen photo wins over the URL box
+      if (photo.size) values.imageUrl = await uploadImage(photo);
       // when editing, send only what changed so seats booked meanwhile are not overwritten
       if (id) await updatePackage(id, Object.fromEntries(Object.entries(values).filter(([k, v]) => v !== initial[k])));
       else await createPackage(values);
@@ -55,7 +58,8 @@ function Form({ id, tour }) {
           <Field label="Destination" maxLength="120" required {...field('destination')} />
         </div>
         <Field label="Description" as="textarea" rows="4" maxLength="2000" required {...field('description')} />
-        <Field label="Image URL (optional)" type="url" placeholder="https://" {...field('imageUrl')} />
+        <Field label="Photo from your computer (optional)" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+        <Field label="Or an image URL" type="url" placeholder="https://" {...field('imageUrl')} />
       </Section>
       <Section title="Price and seats">
         <div className="two">

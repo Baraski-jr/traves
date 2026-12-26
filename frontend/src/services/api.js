@@ -13,13 +13,14 @@ export async function api(path, { method = 'GET', body, query = {} } = {}) {
   Object.entries(query).forEach(([key, value]) => value && url.searchParams.set(key, value));
 
   const token = session.get()?.token;
+  const isFile = body instanceof Blob; // a photo goes as it is, everything else as JSON
   const res = await fetch(url, {
     method,
     headers: {
-      ...(body && { 'Content-Type': 'application/json' }),
+      ...(body && { 'Content-Type': isFile ? body.type : 'application/json' }),
       ...(token && { Authorization: `Bearer ${token}` }),
     },
-    body: body && JSON.stringify(body),
+    body: isFile ? body : body && JSON.stringify(body),
   }).catch(() => {
     throw new Error('Could not reach the server. Try again.');
   });

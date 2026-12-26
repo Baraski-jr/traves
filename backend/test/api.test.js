@@ -58,6 +58,19 @@ test('auth, roles, CRUD and seat accounting', { skip: !uri && 'set MONGODB_URI t
   assert.equal((await call('POST', '/api/packages', { token: cust, body })).status, 403);
   assert.equal((await call('POST', '/api/packages', { token: admin, body: { ...body, price: 0 } })).status, 400);
   const pkg = (await call('POST', '/api/packages', { token: admin, body })).data;
+
+  const upload = (token, type, bytes) => fetch(`${base}/api/images`, {
+    method: 'POST', headers: { 'content-type': type, authorization: `Bearer ${token}` }, body: bytes,
+  });
+  const bytes = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+  assert.equal((await upload(cust, 'image/jpeg', bytes)).status, 403);
+  assert.equal((await upload(admin, 'text/html', '<p>')).status, 400);
+  assert.equal((await upload(admin, 'image/jpeg', Buffer.alloc(3 * 1024 * 1024))).status, 413);
+  const saved = await upload(admin, 'image/jpeg', bytes);
+  assert.equal(saved.status, 201);
+  const photo = await fetch((await saved.json()).url);
+  assert.equal(photo.headers.get('content-type'), 'image/jpeg');
+  assert.deepEqual(Buffer.from(await photo.arrayBuffer()), bytes);
   const seats = async () => (await call('GET', `/api/packages/${pkg._id}`)).data.seats;
 
   assert.equal((await call('GET', '/api/packages?q=island&maxPrice=3000')).data.total, 1);
