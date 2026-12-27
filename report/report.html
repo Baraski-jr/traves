@@ -1,0 +1,159 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Gambia Tours: Project Report</title>
+<style>
+@page { size: A4; margin: 18mm 16mm; }
+body { font: 10.5pt/1.5 -apple-system, Helvetica, Arial, sans-serif; color: #17202a; margin: 0; }
+h1 { font-size: 26pt; margin: 0 0 4px; } h2 { font-size: 15pt; border-bottom: 2px solid #17202a; padding-bottom: 3px; margin: 22px 0 10px; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 14px 0 6px; break-after: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin-bottom: 8px; } th, td { border: 1px solid #c8ced4; padding: 4px 7px; text-align: left; vertical-align: top; } th { background: #eef1f4; }
+tr, figure, .box { break-inside: avoid; }
+code { font-size: 9pt; } pre { background: #f4f6f8; padding: 10px; font-size: 8.8pt; line-height: 1.4; break-inside: avoid; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; text-align: center; break-after: page; }
+.flow { display: flex; align-items: stretch; gap: 8px; margin: 10px 0; } .box { flex: 1; border: 1.5px solid #17202a; border-radius: 6px; padding: 8px; text-align: center; font-size: 9.5pt; } .arrow { align-self: center; font-size: 16pt; }
+figure { margin: 0 0 14px; } img { width: 100%; border: 1px solid #c8ced4; border-radius: 4px; display: block; } figcaption { font-size: 9pt; color: #55606b; margin-top: 4px; }
+.pair { display: flex; gap: 10px; } .pair figure { flex: 1; }
+</style></head><body>
+
+<div class="cover">
+<p>THE UNIVERSITY OF THE GAMBIA<br>Internet and Web Programming II</p>
+<h1>Gambia Tours</h1>
+<p>A tour booking web application built with the MERN stack</p>
+<p style="margin-top:30px"><b>Group members</b><br>Omar Barra (Student no. ________)<br>____________________ (Student no. ________)</p>
+<p style="margin-top:30px">27 December 2026</p>
+<table style="margin-top:30px;text-align:left">
+<tr><th>Live application</th><td><a href="https://travess.netlify.app">https://travess.netlify.app</a></td></tr>
+<tr><th>Live API</th><td><a href="https://traves-api.onrender.com">https://traves-api.onrender.com</a></td></tr>
+<tr><th>GitHub repository</th><td><a href="https://github.com/Baraski-jr/traves">https://github.com/Baraski-jr/traves</a></td></tr>
+</table>
+</div>
+
+<h2>1. Project overview and purpose</h2>
+<p>Gambia Tours is a web application for a small travel agency. Booking a local tour usually means phoning or visiting an office, and the agency has to keep track of seats and requests by hand. Our system lets a customer browse tour packages, see prices and remaining seats, and send a booking request online. An administrator manages the tours and confirms or rejects each request. The system keeps the seat count correct automatically. No payment is taken online.</p>
+<p>The system has two roles:</p>
+<table><tr><th>Role</th><th>What they can do</th></tr>
+<tr><td>Customer</td><td>Register and log in, browse and search tours, request a booking, view, edit (while pending) and cancel their own bookings.</td></tr>
+<tr><td>Admin</td><td>See a dashboard, add, edit and delete tour packages, upload tour photos, and confirm, reject or delete bookings.</td></tr></table>
+<p>Visitors who are not logged in can browse and search tours. Self-registration always creates a customer; admin accounts are created with a script on the server side.</p>
+
+<h2>2. Features</h2>
+<ul>
+<li>Registration and login with JSON Web Tokens (valid for one day); passwords hashed with bcrypt.</li>
+<li>Role-based protection on API routes and matching route guards in React.</li>
+<li>Full create, read (list and details), update and delete for <b>tour packages</b> and <b>bookings</b>.</li>
+<li>Search by destination, filter by date, maximum price and status, sort by date or price, and pagination.</li>
+<li>Separate adult and child prices, with the total shown before the customer submits.</li>
+<li>Seat accounting: a booking reserves seats, and cancelling or rejecting returns them. A tour with no seats shows as full.</li>
+<li>Admin dashboard with counts of packages, bookings and pending requests.</li>
+<li>Photo upload from the admin's computer, resized in the browser before upload.</li>
+<li>Form validation on both sides, loading indicators, alert messages, confirmation dialogs and empty states.</li>
+<li>Responsive layout for desktop and mobile, using Tailwind CSS.</li>
+</ul>
+
+<h2>3. Architecture and system design</h2>
+<div class="flow">
+<div class="box"><b>Browser</b><br>React 19, React Router, Tailwind CSS<br><i>Hosted on Netlify</i></div><div class="arrow">&#8596;</div>
+<div class="box"><b>REST API</b><br>Node.js, Express 5<br><i>Hosted on Render</i></div><div class="arrow">&#8596;</div>
+<div class="box"><b>Database</b><br>MongoDB, Mongoose<br><i>MongoDB Atlas</i></div></div>
+<p>The browser sends JSON over HTTPS and includes the token in the <code>Authorization</code> header. The API only accepts browser requests from the address in its <code>CLIENT_URL</code> setting (CORS). Secrets such as the database connection string and the token signing key are kept in environment variables, not in the repository.</p>
+<h3>Backend layers</h3>
+<p>A request passes through <b>route → middleware (authentication, role) → controller → service → model</b>. Routes only declare addresses, controllers read the request and send the response, and services hold the business rules. One error handler turns errors into consistent JSON responses with suitable status codes.</p>
+<h3>Folder structure</h3>
+<pre>backend/src
+  routes/        one file per resource
+  controllers/   request and response handling
+  services/      business rules
+  models/        Mongoose schemas
+  middleware/    authentication, roles, errors
+frontend/src
+  pages/         one file per screen
+  components/    reusable parts (Field, Table, Pager, Alert, Loading, ...)
+  services/      all calls to the API
+  context/       the logged-in user
+  hooks/         data loading and form actions</pre>
+
+<h2>4. Database design</h2>
+<p>There are four Mongoose models. A booking belongs to one user and one package (both stored as references and filled in with <code>populate</code>). A user and a package can each have many bookings. A package may point to an uploaded image through its <code>imageUrl</code>. Every model also records <code>createdAt</code> and <code>updatedAt</code>.</p>
+<pre>User (1) ───&lt; Booking &gt;─── (1) Package ───&gt; Image (optional, by URL)</pre>
+<h3>User</h3>
+<table><tr><th>Field</th><th>Type</th><th>Rules</th></tr>
+<tr><td>name</td><td>String</td><td>Required, at most 80 characters</td></tr>
+<tr><td>email</td><td>String</td><td>Required, unique, lower case, valid email format</td></tr>
+<tr><td>password</td><td>String</td><td>Required; bcrypt hash, never returned by the API (the plain password must be 8 to 72 characters)</td></tr>
+<tr><td>role</td><td>String</td><td><code>customer</code> (default) or <code>admin</code></td></tr></table>
+<h3>Package</h3>
+<table><tr><th>Field</th><th>Type</th><th>Rules</th></tr>
+<tr><td>title, destination</td><td>String</td><td>Required, at most 120 characters</td></tr>
+<tr><td>description</td><td>String</td><td>Required, at most 2000 characters</td></tr>
+<tr><td>price</td><td>Number</td><td>Required, at least 1 (adult price in Dalasi)</td></tr>
+<tr><td>childPrice</td><td>Number</td><td>Required, 0 or more</td></tr>
+<tr><td>seats</td><td>Number</td><td>Required, whole number, 0 or more (seats still available)</td></tr>
+<tr><td>startDate</td><td>Date</td><td>Required</td></tr>
+<tr><td>durationDays</td><td>Number</td><td>Required, at least 0.5</td></tr>
+<tr><td>imageUrl</td><td>String</td><td>Optional, must start with http or https</td></tr>
+<tr><td>cancelled</td><td>Boolean</td><td>Default false</td></tr>
+<tr><td>status</td><td>Virtual</td><td><code>cancelled</code>, <code>full</code> (no seats) or <code>available</code>; calculated, not stored</td></tr></table>
+<h3>Booking</h3>
+<table><tr><th>Field</th><th>Type</th><th>Rules</th></tr>
+<tr><td>package</td><td>ObjectId → Package</td><td>Required</td></tr>
+<tr><td>customer</td><td>ObjectId → User</td><td>Required</td></tr>
+<tr><td>adults</td><td>Number</td><td>Required, whole number, 1 to 20</td></tr>
+<tr><td>children</td><td>Number</td><td>Whole number, 0 to 19; adults plus children at most 20</td></tr>
+<tr><td>phone</td><td>String</td><td>Required, 7 to 20 digits or spaces, optional leading +</td></tr>
+<tr><td>adultPrice, childPrice</td><td>Number</td><td>Copied from the package when booking, so later price changes do not alter it</td></tr>
+<tr><td>status</td><td>String</td><td><code>pending</code> (default), <code>confirmed</code> or <code>rejected</code></td></tr>
+<tr><td>travellers, total</td><td>Virtual</td><td>Calculated from the fields above</td></tr></table>
+<h3>Image</h3>
+<table><tr><th>Field</th><th>Type</th><th>Rules</th></tr>
+<tr><td>data</td><td>Buffer</td><td>Required, at most 2 MB</td></tr>
+<tr><td>type</td><td>String</td><td>Required; JPEG, PNG or WebP</td></tr></table>
+
+<h2>5. API endpoints</h2>
+<p>Base address: <code>https://traves-api.onrender.com</code></p>
+<table><tr><th>Method</th><th>Path</th><th>Who</th><th>Purpose</th></tr>
+<tr><td>GET</td><td>/</td><td>Anyone</td><td>Health check</td></tr>
+<tr><td>POST</td><td>/api/auth/register</td><td>Anyone</td><td>Create a customer account and return a token</td></tr>
+<tr><td>POST</td><td>/api/auth/login</td><td>Anyone</td><td>Log in and return a token</td></tr>
+<tr><td>GET</td><td>/api/packages</td><td>Anyone</td><td>List packages. Query: q, maxPrice, from, status, sort, page, limit</td></tr>
+<tr><td>GET</td><td>/api/packages/:id</td><td>Anyone</td><td>Package details</td></tr>
+<tr><td>POST</td><td>/api/packages</td><td>Admin</td><td>Create a package</td></tr>
+<tr><td>PUT</td><td>/api/packages/:id</td><td>Admin</td><td>Update a package</td></tr>
+<tr><td>DELETE</td><td>/api/packages/:id</td><td>Admin</td><td>Delete a package (refused while it has pending or confirmed bookings)</td></tr>
+<tr><td>GET</td><td>/api/bookings</td><td>Logged in</td><td>Customers see their own, admins see all. Query: q, status, page, limit</td></tr>
+<tr><td>GET</td><td>/api/bookings/:id</td><td>Owner or admin</td><td>Booking details</td></tr>
+<tr><td>POST</td><td>/api/bookings</td><td>Customer</td><td>Request a booking</td></tr>
+<tr><td>PUT</td><td>/api/bookings/:id</td><td>Customer (owner)</td><td>Edit a pending booking</td></tr>
+<tr><td>PATCH</td><td>/api/bookings/:id/status</td><td>Admin</td><td>Confirm or reject a pending booking</td></tr>
+<tr><td>DELETE</td><td>/api/bookings/:id</td><td>Owner or admin</td><td>Cancel or delete, returning the seats</td></tr>
+<tr><td>POST</td><td>/api/images</td><td>Admin</td><td>Upload a tour photo, returns its address</td></tr>
+<tr><td>GET</td><td>/api/images/:id</td><td>Anyone</td><td>Fetch a photo</td></tr></table>
+<p>Status codes used include 200, 201 and 204 for success, 400 for invalid input, 401 when not logged in, 403 for the wrong role, 404 when not found, 409 for conflicts such as not enough seats, and 413 for a photo that is too large.</p>
+
+<h2>6. Screenshots of major pages</h2>
+<p>Public pages are from the live site. Pages that need an account use a separate demonstration database.</p>
+<figure><img src="screenshots/home.jpg"><figcaption>Home page with tour search</figcaption></figure>
+<figure><img src="screenshots/packages.jpg"><figcaption>Tour list with filters and sorting (showing departures from 2027)</figcaption></figure>
+<figure><img src="screenshots/details.jpg"><figcaption>Tour details (visitor view)</figcaption></figure>
+<div class="pair"><figure><img src="screenshots/login.jpg"><figcaption>Log in</figcaption></figure><figure><img src="screenshots/register.jpg"><figcaption>Register</figcaption></figure></div>
+<figure><img src="screenshots/bookings.jpg"><figcaption>Customer: my bookings</figcaption></figure>
+<figure><img src="screenshots/booking-details.jpg"><figcaption>Customer: booking details</figcaption></figure>
+<figure><img src="screenshots/admin.jpg"><figcaption>Admin dashboard</figcaption></figure>
+<figure><img src="screenshots/add-package.jpg"><figcaption>Admin: add a package, with photo upload</figcaption></figure>
+<figure style="width:42%;margin:auto"><img src="screenshots/mobile.jpg"><figcaption>Mobile layout</figcaption></figure>
+
+<h2>7. Challenges and solutions</h2>
+<table><tr><th style="width:42%">Challenge</th><th>Solution</th></tr>
+<tr><td>Two customers booking the last seats at the same moment could oversell a tour.</td><td>Checking and reducing the seat count is done in one atomic database operation. A test sends two requests at once and confirms only one succeeds.</td></tr>
+<tr><td>The first deployment on Render failed because MongoDB Atlas refused the connection.</td><td>Render's address was not on the Atlas access list. We updated the Network Access settings to allow it.</td></tr>
+<tr><td>On a mobile hotspot, the <code>mongodb+srv</code> connection string failed to resolve.</td><td>We used the standard (direct) connection string for local development.</td></tr>
+<tr><td>A blank page appeared when the React app loaded in one browser.</td><td>An effect was returning the result of <code>window.scrollTo</code>. Wrapping the call in braces fixed it.</td></tr>
+<tr><td>The "Add package" page crashed.</td><td>The form tried to read fields of a tour that did not exist yet. Optional chaining handles the empty case.</td></tr>
+<tr><td>The deployed frontend could not reach the API.</td><td>The API allows only one origin, so <code>CLIENT_URL</code> on Render has to match the frontend's address exactly.</td></tr>
+<tr><td>Refreshing a page such as <code>/packages</code> on a static host can return "not found".</td><td>A redirect rule in <code>netlify.toml</code> sends every path to the React app.</td></tr>
+<tr><td>Uploaded photos cannot be kept on Render's free server disk, and phone photos are large.</td><td>Photos are shrunk in the browser and stored in MongoDB.</td></tr>
+</table>
+<h3>Testing</h3>
+<p>An automated test in <code>backend/test</code> checks login, roles, package and booking operations, seat accounting and photo upload against a temporary database (<code>npm test</code>). The main customer and admin journeys were also tried by hand in the browser.</p>
+<h3>Known limitations and future work</h3>
+<ul><li>No online payment.</li><li>Replaced photos are not removed from the database.</li><li>Render's free service sleeps when idle, so the first request can take up to a minute.</li></ul>
+<h3>Credits</h3>
+<p>The visual design takes its inspiration from the Vita Travel website template (vita-travel.webflow.io), and the decorative stock photos come from it.</p>
+</body></html>
