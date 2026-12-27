@@ -21,7 +21,6 @@ const giveSeats = (packageId, count) => Package.updateOne({ _id: packageId }, { 
 
 async function find(id, user) {
   const booking = await Booking.findById(id);
-  // same 404 for "missing" and "someone else's", so ids cannot be probed
   if (!booking || (user.role !== 'admin' && !booking.customer.equals(user._id))) {
     throw new HttpError(404, 'Booking not found');
   }
