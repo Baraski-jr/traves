@@ -19,7 +19,7 @@ const fade = 'linear-gradient(transparent 470px, #000 540px)';
 
 function Heading({ title, children }) {
   return (
-    <div className="between items-end! px-5 pt-24 pb-10 md:px-10">
+    <div className="home-heading">
       <h2 style={{ fontSize: 'clamp(40px,5vw,64px)' }}>{title}</h2>
       {children}
     </div>
@@ -85,7 +85,7 @@ export default function Home() {
       ) : data?.items.length === 0 ? (
         <Notice title="No tours are open for booking yet." />
       ) : (
-        <div className="tiles">
+        <div className="home-tiles">
           {data?.items.map((tour) => (
             <PackageCard key={tour._id} tour={tour} />
           ))}
@@ -97,9 +97,9 @@ export default function Home() {
           Three steps from choosing a tour to a confirmed seat.
         </p>
       </Heading>
-      <ol className="tiles">
+      <ol className="home-tiles">
         {steps.map(([number, title, text]) => (
-          <li key={number} className="col" style={{ padding: '36px 40px', borderRight: '1px solid #ffffff1f', borderBottom: '1px solid #ffffff1f' }}>
+          <li key={number} className="col">
             <span className="muted" style={{ fontSize: 56, fontWeight: 600, letterSpacing: '-.05em' }}>
               {number}
             </span>

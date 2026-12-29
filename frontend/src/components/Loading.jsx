@@ -10,7 +10,7 @@ export default function Loading({ text = 'Loading...' }) {
 // grey placeholders while the tour cards load
 export function LoadingCards() {
   return (
-    <div className="tiles" role="status" aria-label="Loading packages">
+    <div className="home-tiles" role="status" aria-label="Loading packages">
       {[1, 2, 3].map((n) => (
         <div key={n} className="card animate-pulse">
           {['aspect-[4/3] w-full', 'h-3.5 w-2/3', 'h-3.5 w-2/5'].map((size) => (
